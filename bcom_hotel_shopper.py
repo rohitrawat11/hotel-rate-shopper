@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Hotel Rate Shopper — Competitive Intelligence for Revenue Management
+Hotel Rate Shopper: competitive rate intelligence for revenue management
 
 Fetches live hotel rates from Booking.com, appends them to a rolling history,
 and produces an Excel workbook with raw data plus a computed analysis sheet
@@ -118,9 +118,10 @@ def fetch_hotel_rates(hotels, checkin, nights=NIGHTS, adults=ADULTS, currency=CU
         "maxItems": len(names) * 4,
     }
 
-    url = f"https://api.apify.com/v2/acts/{ACTOR}/run-sync-get-dataset-items?token={TOKEN}"
+    url = f"https://api.apify.com/v2/acts/{ACTOR}/run-sync-get-dataset-items"
+    headers = {"Authorization": f"Bearer {TOKEN}"}  # keeps the token out of error messages
     try:
-        resp = requests.post(url, json=payload, timeout=REQUEST_TIMEOUT)
+        resp = requests.post(url, headers=headers, json=payload, timeout=REQUEST_TIMEOUT)
     except requests.exceptions.Timeout:
         print("ERROR: request timed out. Try again, or reduce the number of hotels.")
         return []
@@ -327,7 +328,7 @@ def analyze_trends(hotel, all_rows):
 
     # a trend needs more than one observation to mean anything
     if len(window_30) < 2:
-        trend = "New — no history"
+        trend = "New (no history)"
     elif current > avg_30 * 1.02:
         trend = "Rising"
     elif current < avg_30 * 0.98:
@@ -437,7 +438,7 @@ def recommend(hotel_type, delta, label, trend, promo, comparable=True, basis_not
             note += f"; discounting ({promo})"
         if not comparable:
             note += f"; {basis_note}"
-        return "Competitor — monitor", note
+        return "Competitor: monitor", note
 
     if not comparable:
         return (
@@ -451,17 +452,17 @@ def recommend(hotel_type, delta, label, trend, promo, comparable=True, basis_not
     if label == "Discount":
         opp = f"Priced {abs(delta)}% under the set median"
         if trend == "Rising":
-            return opp, "Set is firming while you sit below it — test a rate increase"
+            return opp, "Set is firming while you sit below it: test a rate increase"
         return opp, "Room to move up; raise in steps and watch pickup"
 
     if label == "Premium":
         opp = f"Priced {delta}% over the set median"
         if promo.startswith("Promo"):
-            return opp, "Competitors are discounting into your premium — verify pickup holds"
+            return opp, "Competitors are discounting into your premium: verify pickup holds"
         return opp, "Premium position; justified only if occupancy and reviews support it"
 
     if trend == "Rising":
-        return "At market, set is firming", "Move with the market — a rise is likely absorbed"
+        return "At market, set is firming", "Move with the market: a rise is likely absorbed"
     if trend == "Falling":
         return "At market, set is softening", "Hold before matching; confirm the drop persists"
     return "At market", "Hold current strategy"
@@ -565,7 +566,7 @@ def main():
     checkin = (datetime.now() + timedelta(days=LEAD_DAYS)).strftime("%Y-%m-%d")
     items = fetch_hotel_rates(hotels, checkin)
     if not items:
-        print("No rates returned — nothing written.")
+        print("No rates returned. Nothing written.")
         sys.exit(1)
 
     run_date = datetime.now().strftime("%Y-%m-%d")

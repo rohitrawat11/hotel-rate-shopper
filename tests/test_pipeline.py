@@ -3,7 +3,7 @@
 Offline test of the transform and analysis pipeline.
 
 Runs against a captured Booking.com response (tests/sample_booking_response.json,
-12 Dubai JBR hotels priced for 30 Aug 2026) so the logic can be verified without
+10 Dubai JBR hotels returned, for 30 Aug 2026) so the logic can be verified without
 an Apify account or network access.
 
     python tests/test_pipeline.py

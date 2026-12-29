@@ -1,62 +1,48 @@
-# Usage Guide - Hotel Rate Shopper
+# Usage guide
 
-How to run and interpret results.
+## Setup (once)
 
-## Step 1: Create Your Hotel List
+1. Install Python 3.10 or later.
+2. Run `pip install -r requirements.txt` in the repository folder.
+3. Create a free account at [console.apify.com](https://console.apify.com) and copy your API token from **Settings > API & Integrations**.
+4. Save it as an environment variable called `APIFY_TOKEN`. Never put the token in a file in this repository.
 
-Copy `hotel_list_template.xlsx` → rename to `hotel_list.xlsx`
+```bash
+export APIFY_TOKEN="your_token"      # macOS or Linux
+setx APIFY_TOKEN "your_token"        # Windows, then reopen the terminal
+```
 
-Fill with hotels to track:
+It is also sensible to set a monthly spending limit in the Apify console.
+
+## Build your hotel list
+
+Copy `hotel_list_template.xlsx` to `hotel_list.xlsx`. Each row has two columns:
 
 | HotelName | HotelType |
-|---|---|
-| Your Hotel Amsterdam | Your Hotel |
-| Competitor A Amsterdam | Competitor |
-| Competitor B Amsterdam | Competitor |
+| --- | --- |
+| the hotel name as Booking.com shows it | `Your Hotel` or `Competitor` |
 
-Save and close Excel.
-
-## Step 2: Run
+## Run
 
 ```bash
 python bcom_hotel_shopper.py
 ```
 
-Wait 20–40 seconds. You'll see:
-```
-Loaded 5 hotel(s)
-Fetching rates...
-✓ Retrieved 15 rates
-✓ Output saved: hotel_rates_20260827_1337.xlsx
-```
+By default the tool prices one night for 2 adults, 3 days ahead, in AED. Change `LEAD_DAYS`, `NIGHTS`, `ADULTS` and `CURRENCY` at the top of the script.
 
-## Step 3: Review Output
+Each run saves `hotel_rates_YYYYMMDD_HHMM.xlsx` and adds the rows to `hotel_rate_history.csv`, which keeps 90 days.
 
-Open `hotel_rates_[date].xlsx`
+## Read the results
 
-**Sheet 1: Raw Data** — raw rates from Booking
+The **Raw Data** sheet has one row per rate. The **Analysis** sheet has one row per hotel.
 
-**Sheet 2: Analysis** — trends, volatility, competitive positioning
+| Column | Meaning |
+| --- | --- |
+| Trend | `Rising` or `Falling` when the latest price is more than 2% from the 30-day average, otherwise `Stable`. `New (no history)` when there is only one observation |
+| PriceVolatility | standard deviation of the price over the last 30 days |
+| LikeForLike | whether the meal basis matches most of the set |
+| VsCompetitiveSet | difference from the median of the other hotels |
+| Position | `Premium` above +10%, `Discount` below -10%, otherwise `Market rate` |
+| Recommendation | suggested action for your own hotels |
 
-Key columns:
-- **Trend** — ↑ Rising, ↓ Falling, → Stable
-- **PriceVolatility** — how much competitor changes prices (high = reactive)
-- **Recommendation** — strategic action
-
-## Strategic Use
-
-Run **once per week** to build 90-day history.
-
-**Example Decision:**
-```
-Your Hotel: €300
-Competitor (Rising): €310
-Competitor (Stable): €275
-
-Action: Raise to €310 if you're better-positioned (location, reviews).
-Watch €275 competitor; if stable 3+ days, re-evaluate.
-```
-
----
-
-See [SETUP.md](./SETUP.md) for environment setup.
+Run it at the same time each week so the trend compares like with like.
