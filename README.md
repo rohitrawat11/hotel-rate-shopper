@@ -15,8 +15,8 @@ things that actually drive a pricing decision: whether a competitor's rate is
 *moving*, and whether their rate is even *comparable* to yours.
 
 The second one is the expensive mistake. A competitor showing AED 1,155 with
-breakfast is not more expensive than your AED 703 room-only rate by 64%; a rate
-that dropped to AED 420 from a AED 495 rack rate is running a promotion, not
+breakfast is not really 64% more expensive than your AED 703 room-only rate. A rate
+that dropped to AED 420 from an AED 495 rack rate is running a promotion, not
 repositioning. Read either wrong and you cut your own rate for no reason.
 
 ## What it does
@@ -24,7 +24,7 @@ repositioning. Read either wrong and you cut your own rate for no reason.
 - Prices a defined competitive set on Booking.com in one run
 - Appends every run to a 90-day rolling history (CSV), so trends accumulate
 - Separates **promotional** discounts from real price levels via the pre-discount rate
-- Compares like-for-like only, room-only rates against room-only peers, never
+- Compares like-for-like only: room-only rates against room-only peers, never
   against half-board
 - Scores each property against the median of its peers: Premium / Market rate / Discount
 - Recommends an action for your own properties; observes, but does not advise, on competitors
@@ -50,12 +50,12 @@ Full instructions: [USAGE.md](docs/USAGE.md)
 
 ## Defining a competitive set
 
-`hotel_list.xlsx` takes two columns, the hotel name as Booking.com spells it, and
+`hotel_list.xlsx` takes two columns: the hotel name as Booking.com spells it, and
 whether it is `Your Hotel` or a `Competitor`. Keep every hotel in one city and one
 submarket; positioning is measured against the median of the others in the list, so
 mixing submarkets makes the number meaningless.
 
-Booking returns names that rarely match what you type, `Al Habtoor Grand Resort,
+Booking returns names that rarely match what you type: `Al Habtoor Grand Resort,
 Autograph Collection` for `Habtoor Grand Resort Autograph Collection`, `Mövenpick`
 for `Movenpick`. Names are matched on a normalised, accent- and punctuation-stripped
 comparison with a similarity fallback, because misfiling one of your own properties
