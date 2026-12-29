@@ -4,7 +4,7 @@ __pycache__/
 venv/
 .env
 
-# Working files and run output — the template and the test fixture are tracked,
+# Working files and run output : the template and the test fixture are tracked,
 # your own compset and results are not
 hotel_list.xlsx
 hotel_rates_*.xlsx
